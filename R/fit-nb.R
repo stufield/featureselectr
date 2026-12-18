@@ -127,31 +127,36 @@ predict.fs_bayes <- function(object, newdata,
     sd_vec <- pars[, "sigma"]
     sd_vec[sd_vec == 0] <- 1e-06  # limit sd=0 (??? sgf???)
     sample_vec <- rep(row, each = L)
-    probs <- dnorm(sample_vec, mean = mu_vec, sd = sd_vec)
+    # the log of the densities: the density itself underflows to 0 (and the
+    #   posterior to 0/0 = NaN) for a value far from the mean of both classes
+    log_probs <- dnorm(sample_vec, mean = mu_vec, sd = sd_vec, log = TRUE)
 
     if ( !is.null(threshold) ) {
       stopifnot(
         "`threshold` must be a scalar double." = is_dbl(threshold)
       )
+      probs <- exp(log_probs)
       probs[probs < threshold] <- threshold
       probs[probs > 1 - threshold] <- 1 - threshold
+      log_probs <- log(probs)
     }
 
-    likelihood <- matrix(probs, nrow = L, dimnames = list(levs, features))
+    log_lik <- matrix(log_probs, nrow = L, dimnames = list(levs, features))
 
     # check excessive feature bias
-    if ( !is.null(flag <- .check_nb_bias(likelihood)) ) {
+    if ( !is.null(flag <- .check_nb_bias(log_lik)) ) {
       warning(
         "Features heavily influencing the ",
         "Bayes likelihood: ", value(flag), call. = FALSE
       )
     }
 
-    likelihood <- rowSums(log(likelihood))
-    posterior  <- likelihood + prior
+    posterior <- rowSums(log_lik) + prior
 
     if ( type != "class" ) {
-      posterior <- exp(posterior) / sum(exp(posterior))
+      # subtract the max, as the sum of the exp() of very small numbers is 0
+      posterior <- exp(posterior - max(posterior))
+      posterior <- posterior / sum(posterior)
     }
     posterior
   }) |> t() |> data.frame(check.names = FALSE, row.names = NULL)
@@ -163,9 +168,11 @@ predict.fs_bayes <- function(object, newdata,
   LL
 }
 
-.check_nb_bias <- function(likelihoods, max_lr = 1e04) {
-  lr <- apply(log(likelihoods), 1L, function(.x) .x / .x[1L]) |>
+# `log_lik`: the matrix of the *log* likelihoods, classes (rows) by features
+.check_nb_bias <- function(log_lik, max_lr = 1e04) {
+  lr <- apply(log_lik, 1L, function(.x) .x / .x[1L]) |>
     abs() |> t()
+  lr[is.nan(lr)] <- 0    # 0/0: the same likelihood in each class
   if ( any(lr > max_lr) ) {
     names(keep_it(colSums(lr >= max_lr) > 0, function(x) x > 0))
   } else {
