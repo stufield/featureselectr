@@ -56,3 +56,50 @@ test_that("`setup_cross_strat()` errors when 'strat_column' is too uniform", {
   x$data$foo[1:3L] <- "baz"   # extreme bias
   expect_snapshot(setup_cross_strat.feature_select(x), error = TRUE)
 })
+
+
+# Every row is tested once ----
+# the checks of one run of the folds of `fs`
+check_folds <- function(fs, run = "Run1") {
+  folds <- fs$cross_val[[run]]
+  test  <- lapply(folds, `[[`, "test_rows")
+  train <- lapply(folds, `[[`, "training_rows")
+  all_rows <- seq_len(nrow(fs$data))
+  expect_setequal(unlist(test), all_rows)          # every row is tested ...
+  expect_equal(anyDuplicated(unlist(test)), 0L)    # ... once
+  for ( f in seq_along(folds) ) {
+    expect_length(intersect(test[[f]], train[[f]]), 0L)
+    expect_setequal(c(test[[f]], train[[f]]), all_rows)
+  }
+}
+
+test_that("`sample_rows()` samples the elements, even of a single number", {
+  withr::local_seed(1L)
+  expect_equal(sample_rows(9L, 1L), 9L)       # `sample(9L, 1L)` is 1:9
+  expect_equal(sample_rows(integer(0), 0L), integer(0))
+  expect_setequal(sample_rows(c(4L, 8L, 9L), 3L), c(4L, 8L, 9L))
+})
+
+test_that("`setup_cross()` tests every row once when the last fold has 1 row", {
+  # 7 rows in 5 folds: 2, 2, 1, 1, 1; the last fold has 1 row left to sample
+  d <- small_data(7L)
+  d$class <- factor(rep(c("ctl", "dis"), length.out = 7L))
+  for ( seed in 1:5 ) {
+    fs <- small_fs(data = d, runs = 3L, folds = 5L, random_seed = seed)
+    for ( run in paste0("Run", 1:3) ) {
+      check_folds(fs, run)
+    }
+  }
+})
+
+test_that("`setup_cross_strat()` tests every row once when a class has 1 row left", {
+  d <- small_data(10L)                       # 5 and 5
+  d$class <- factor(rep(c("ctl", "dis"), c(7L, 3L)))
+  for ( seed in 1:5 ) {
+    fs <- small_fs(data = d, runs = 2L, folds = 3L, stratify = TRUE,
+                   random_seed = seed)
+    for ( run in paste0("Run", 1:2) ) {
+      check_folds(fs, run)
+    }
+  }
+})

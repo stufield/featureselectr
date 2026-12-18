@@ -25,6 +25,14 @@ setup_cross <- function(x) UseMethod("setup_cross")
 setup_cross_strat <- function(x) UseMethod("setup_cross_strat")
 
 
+# Sample `size` of the *elements* of `x`. `sample(x, size)` samples from
+#   `1:x` if `x` is a single number >= 1 (e.g. the last row that is left
+#   to test), so it chose a row that was already tested, or none that is left
+sample_rows <- function(x, size) {
+  x[sample.int(length(x), size)]
+}
+
+
 #' Cross-validation and Bootstrap Setup (non-stratified)
 #'
 #' @importFrom withr local_seed
@@ -55,11 +63,11 @@ setup_cross.feature_select <- function(x) {
     for ( f in seq_len(folds) ) {
       fold <- paste0("Fold", f)
       x$cross_val[[run]][[fold]] <- list()
-      test_rows <- sample(rem_rows, samples_per_fold)
+      test_rows <- sample_rows(rem_rows, samples_per_fold)
       rem_rows  <- setdiff(rem_rows, test_rows)
 
       if ( f <= extra_samples ) {
-        test_rows <- c(test_rows, sample(rem_rows, 1L))
+        test_rows <- c(test_rows, sample_rows(rem_rows, 1L))
       }
 
       training_rows <- setdiff(avail_rows, test_rows)
@@ -122,11 +130,11 @@ setup_cross_strat.feature_select <- function(x) {
           test_rows     <- rem_rows
           training_rows <- rem_rows
         } else {
-          test_rows <- sample(rem_rows, samples_per_fold)
+          test_rows <- sample_rows(rem_rows, samples_per_fold)
           rem_rows  <- setdiff(rem_rows, test_rows)
 
           if ( f <= extra_samples ) {
-            test_rows <- c(test_rows, sample(rem_rows, 1L))
+            test_rows <- c(test_rows, sample_rows(rem_rows, 1L))
           }
 
           training_rows <- setdiff(avail_rows, test_rows)
