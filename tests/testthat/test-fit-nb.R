@@ -104,3 +104,58 @@ test_that("`predict()` of naive Bayes uses the `threshold` for the likelihoods",
   expect_error(predict(fit, d[1:3, ], threshold = 1L),
                "`threshold` must be a scalar double.", fixed = TRUE)
 })
+
+test_that("`.check_nb_bias()` names the features that dominate the likelihood", {
+  ok <- log(matrix(c(0.2, 0.3, 0.25, 0.35), 2L,
+                   dimnames = list(c("0", "1"), c("a", "b"))))
+  expect_invisible(.check_nb_bias(ok))
+  expect_null(.check_nb_bias(ok))
+  bad <- ok
+  bad[, "b"] <- c(-3e4, -4e4)           # >= 1e4 times the log-likelihood of `a`
+  expect_equal(.check_nb_bias(bad), "b")
+  expect_null(.check_nb_bias(bad, max_lr = 1e6))
+})
+
+test_that("`.check_nb_bias()` is not an error for a likelihood of 0 (log = -Inf)", {
+  # 0/0 in the ratio was `NaN`: "missing value where TRUE/FALSE needed"
+  zero <- log(matrix(c(0, 0, 0, 0), 2L,
+                     dimnames = list(c("0", "1"), c("a", "b"))))
+  expect_no_error(res <- .check_nb_bias(zero))
+  expect_null(res)
+})
+
+test_that("`predict()` of naive Bayes warns of features that dominate", {
+  d <- nb_data()
+  d$k <- ifelse(d$bin == "1", 2, 1)            # a constant in each class
+  fit <- .fit_nb(bin ~ f1 + k, data = d[, c("bin", "f1", "k")])
+  nd  <- d[1:2, ]
+  nd$k <- c(1.5, 1.2)
+  warns <- testthat::capture_warnings(predict(fit, nd))
+  expect_match(warns, "Features heavily influencing the Bayes likelihood: 'k'",
+               fixed = TRUE)
+})
+
+test_that("`predict()` of naive Bayes is not an error far from the data", {
+  # the density is 0 for both classes: `NaN` ratios were an error in an `if ()`
+  d   <- nb_data()
+  fit <- .fit_nb(bin ~ f1 + f2, data = d[, c("bin", "f1", "f2")])
+  far <- d[1:3, ]
+  far$f1 <- c(1e3, -1e3, 1e4)
+  expect_no_error(p <- suppressWarnings(predict(fit, far)))
+  expect_false(anyNA(p))
+  expect_equal(rowSums(p), rep(1, 3L), ignore_attr = TRUE)
+  expect_true(all(p == 0 | p == 1))             # all of it to 1 class
+  cls <- suppressWarnings(predict(fit, far, type = "class"))
+  expect_false(anyNA(cls))
+})
+
+test_that("`predict()` of naive Bayes with many features does not underflow", {
+  withr::local_seed(1L)
+  many <- as.data.frame(matrix(rnorm(40L * 60L), 40L, 60L))
+  many$bin <- nb_data()$bin
+  fit <- .fit_nb(bin ~ ., data = many)
+  new <- many[1:3, -61L] * 4
+  p   <- suppressWarnings(predict(fit, new))
+  expect_false(anyNA(p))
+  expect_equal(rowSums(p), rep(1, 3L), ignore_attr = TRUE)
+})
