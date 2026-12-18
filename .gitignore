@@ -24,3 +24,7 @@ filter_smudge
 # ignore all packrat related files
 .project
 packrat/lib*/
+
+# a graphics device that is opened by mistake (tests, examples)
+Rplots.pdf
+**/Rplots.pdf
