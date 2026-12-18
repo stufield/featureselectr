@@ -120,7 +120,7 @@ cost_mse <- function() {
 
 cost_rsq <- function() {
   list(display_name = "R-squared", maximize = TRUE) |>
-    add_class("fs_rsq")
+    add_class("fs_r2")
 }
 
 cost_sens_spec <- function() {
