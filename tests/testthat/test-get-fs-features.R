@@ -101,3 +101,9 @@ test_that("`get_fs_features()` has a result when the SE of the best model is 0",
   res <- expect_no_error(get_fs_features(fs))
   expect_equal(res$features_1se, res$features_max)
 })
+
+test_that("`get_fs_features()` says the forward parameter search is deprecated", {
+  x <- structure(list(), class = "fs_forward_param")
+  expect_error(get_fs_features(x),
+               "Forward Parameter Searches have been deprecated.", fixed = TRUE)
+})

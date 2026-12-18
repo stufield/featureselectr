@@ -40,6 +40,12 @@ test_that("`check_feature_select()` catches a mix up of model and search type", 
   mixed$model_type  <- fs$search_type
   mixed$search_type <- fs$model_type
   expect_error(check_feature_select(mixed), "mixed up `model_type`")
+  mixed2 <- fs
+  mixed2$model_type <- fs$search_type      # only 1 of the 2 is mixed up
+  expect_error(check_feature_select(mixed2), "mixed up `model_type`")
+  mixed3 <- fs
+  mixed3$search_type <- fs$model_type
+  expect_error(check_feature_select(mixed3), "mixed up `model_type`")
   no_resp <- fs
   no_resp$model_type$response <- NULL
   expect_error(check_feature_select(no_resp),
