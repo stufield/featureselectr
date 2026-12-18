@@ -1,7 +1,6 @@
 
 # Testing ----
 test_that("`beeswarm()` is a boxplot of the values of each model, without `NA`", {
-  skip_if_not_installed("ggplot2")
   df <- data.frame(a = c(0.5, 0.6, 0.7, 0.8), b = c(0.6, 0.7, NA, NA),
                    check.names = FALSE)
   p <- beeswarm(df, main = "title", y.lab = "AUC", x.lab = "features",
@@ -75,9 +74,6 @@ test_that("`plot()` needs a completed search, and at least 10 values per step", 
 
 # Cross-validation plot ----
 test_that("`plot_cross()` shows the prevalence of the class in each fold", {
-  skip_if_not_installed("dplyr")
-  skip_if_not_installed("tidyr")
-  skip_if_not_installed("tibble")
   fs <- small_fs("lr", runs = 2L, folds = 4L, stratify = TRUE)
   p  <- plot_cross(fs)
   expect_s3_class(p, "ggplot")
@@ -90,9 +86,6 @@ test_that("`plot_cross()` shows the prevalence of the class in each fold", {
 })
 
 test_that("`plot_cross()` is an error for a response that is not binary", {
-  skip_if_not_installed("dplyr")
-  skip_if_not_installed("tidyr")
-  skip_if_not_installed("tibble")
   expect_error(plot_cross(small_fs("lm")),
                "`plot_cross()` is not implemented for a continuous response.",
                fixed = TRUE)

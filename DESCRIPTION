@@ -22,18 +22,18 @@ Depends:
     R (>= 4.0.0),
     helpr
 Imports:
+    dplyr,
     ggplot2,
     parallel,
+    tibble,
+    tidyr,
     withr
 Suggests:
-    dplyr,
     knitr,
     lintr,
     rmarkdown,
     patchwork,
     spelling,
-    tibble,
-    tidyr,
     testthat,
     wranglr
 VignetteBuilder: 
