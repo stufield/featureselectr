@@ -72,3 +72,34 @@ test_that("`plot()` needs a completed search, and at least 10 values per step", 
   fs <- suppressMessages(Search(small_fs("lr", runs = 2L, folds = 2L)))
   expect_error(plot(fs), "Normal approximation of Wilcoxon Signed Rank")
 })
+
+# Cross-validation plot ----
+test_that("`plot_cross()` shows the prevalence of the class in each fold", {
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if_not_installed("tibble")
+  fs <- small_fs("lr", runs = 2L, folds = 4L, stratify = TRUE)
+  p  <- plot_cross(fs)
+  expect_s3_class(p, "ggplot")
+  expect_equal(nrow(p$data), 2L * 4L * 2L)             # runs*folds*(test, train)
+  expect_setequal(p$data$group, c("test", "training"))
+  expect_equal(ggplot2::get_labs(p)$title, "Prevalence of 'ctl' in Cross-Folds")
+  # a stratified fold has the prevalence of the full set: 50%
+  expect_true(all(abs(p$data$prop - 0.5) < 0.1))
+  expect_no_error(suppressWarnings(ggplot2::ggplotGrob(p)))
+})
+
+test_that("`plot_cross()` is an error for a response that is not binary", {
+  skip_if_not_installed("dplyr")
+  skip_if_not_installed("tidyr")
+  skip_if_not_installed("tibble")
+  expect_error(plot_cross(small_fs("lm")),
+               "`plot_cross()` is not implemented for a continuous response.",
+               fixed = TRUE)
+  d <- small_data()
+  d$class <- "a"
+  fs <- small_fs("lm", data = d)
+  fs$model_type$response <- "class"
+  expect_error(plot_cross(fs), "Incompatible levels of the `response`",
+               fixed = TRUE)
+})
