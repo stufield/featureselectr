@@ -149,8 +149,8 @@ predict.fs_bayes <- function(object, newdata,
     if ( type != "class" ) {
       posterior <- exp(posterior) / sum(exp(posterior))
     }
-    data.frame(as.list(posterior))
-  }) |> dplyr::bind_rows()
+    posterior
+  }) |> t() |> data.frame(check.names = FALSE, row.names = NULL)
 
   if ( type == "class" ) {
     maxprob <- apply(LL, 1, which.max)
