@@ -37,10 +37,12 @@ NULL
 #' @export
 search_type_forward_model <- function(display_name = "Forward Stepwise Model Search",
                                       max_steps    = 20L) {
-  stopifnot(
-    "`display_name ` must be a character." = is.character(display_name),
-    "`max_steps` must be an integer."      = is.integer(max_steps)
-  )
+  check_string(display_name, "display_name")
+  if ( !is.integer(max_steps) || length(max_steps) != 1L ||
+       is.na(max_steps) || max_steps < 1L ) {
+    stop("`max_steps` must be a single integer >= 1 (e.g. `15L`).",
+         call. = FALSE)
+  }
   as.list(environment()) |> add_class("fs_forward_model")
 }
 

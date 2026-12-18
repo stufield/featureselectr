@@ -4,9 +4,7 @@
 #'
 #' @export
 search_type_backward_model <- function(display_name = "Backward Stepwise Model Search") {
-  stopifnot(
-    "`display_name ` must be a character." = is.character(display_name)
-  )
+  check_string(display_name, "display_name")
   as.list(environment()) |> add_class("fs_backward_model")
 }
 
