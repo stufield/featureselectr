@@ -103,3 +103,33 @@ test_that("`setup_cross_strat()` tests every row once when a class has 1 row lef
     }
   }
 })
+
+test_that("`folds = 1` tests and trains on all of the rows", {
+  d <- small_data()
+  for ( strat in c(FALSE, TRUE) ) {
+    fs <- small_fs(data = d, runs = 2L, folds = 1L, stratify = strat)
+    for ( run in paste0("Run", 1:2) ) {
+      expect_named(fs$cross_val[[run]], "Fold1")
+      expect_setequal(fs$cross_val[[run]]$Fold1$test_rows, seq_len(nrow(d)))
+      expect_setequal(fs$cross_val[[run]]$Fold1$training_rows, seq_len(nrow(d)))
+    }
+  }
+})
+
+test_that("the folds are stratified by the class, and set by the seed", {
+  d  <- small_data()
+  d$class <- factor(rep(c("ctl", "dis"), c(30L, 10L)))     # 75% ctl
+  fs <- small_fs(data = d, runs = 2L, folds = 5L, stratify = TRUE)
+  for ( run in paste0("Run", 1:2) ) {
+    check_folds(fs, run)
+    prev <- vapply(fs$cross_val[[run]], function(.f) {
+      mean(d$class[.f$test_rows] == "ctl")
+    }, 1)
+    expect_equal(unname(prev), rep(0.75, 5L))    # as in the full set
+  }
+  again <- small_fs(data = d, runs = 2L, folds = 5L, stratify = TRUE)
+  expect_equal(again$cross_val, fs$cross_val)
+  other <- small_fs(data = d, runs = 2L, folds = 5L, stratify = TRUE,
+                    random_seed = 9L)
+  expect_false(isTRUE(all.equal(other$cross_val, fs$cross_val)))
+})
