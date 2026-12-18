@@ -46,3 +46,11 @@ small_fs <- function(model = c("lr", "nb", "lm"),
   feature_selection(data, features, mt, st, cost = cost,
                     runs = runs, folds = folds, ...)
 }
+
+
+# One fold of one run of a `feature_select` object, as `Search()` sets it
+at_fold <- function(fs, run = 1L, fold = 1L) {
+  fs$cross_val$current_run  <- run
+  fs$cross_val$current_fold <- fold
+  fs
+}

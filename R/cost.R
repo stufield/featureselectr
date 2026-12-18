@@ -35,7 +35,7 @@
   cv_obj   <- x$cross_val[[run]][[fold]]
   ccc      <- calc_ccc(cv_obj$test_predicts,
                        x$data[tst_rows, x$model_type$response])
-  invisible(ccc)
+  invisible(ccc$rho_c)   # `calc_ccc()` is a list: the estimate is `rho_c`
 }
 
 # S3 MSE
