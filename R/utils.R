@@ -1,6 +1,9 @@
 
+# SOMAmer sequence IDs: `seq.1234.56` to `1234-56`
 get_seq <- function(x) sub("\\.", "-", sub("^seq\\.", "", x))
-is_seq  <- getFromNamespace("is_seq", "helpr")
+is_seq  <- function(x) {
+  grepl("[0-9]{4,5}[-.][0-9]{1,3}([._][0-9]{1,3})?$", x)
+}
 
 col_palette <- list(
   purple     = "#24135F",
