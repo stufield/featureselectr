@@ -101,11 +101,15 @@ predict.fs_bayes <- function(object, newdata,
   type      <- switch(type, class = "class", raw = , posterior = "posterior")
   newdata   <- as.data.frame(newdata)
   new_names <- names(newdata)
-  features  <- match(names(object$tables), new_names)  # matched index col #
-  features  <- new_names[features]
+  features  <- names(object$tables)
+  missing   <- setdiff(features, new_names)
 
-  if ( length(features) == 0L ) {
+  if ( length(features) == 0L || length(missing) == length(features) ) {
     stop("No common features between `model` and `newdata`.", call. = FALSE)
+  }
+  if ( length(missing) > 0L ) {
+    stop("The features of the model are not in `newdata`: ", value(missing),
+         call. = FALSE)
   }
 
   isnumeric <- vapply(newdata, is.numeric, FUN.VALUE = NA)
