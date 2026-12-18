@@ -45,3 +45,43 @@ test_that("`Search()` runs to the end with `cost = 'CCC'`", {
   expect_true(fs$search_complete)
   expect_true(all(is.finite(fs$cross_val$search_progress$cost_mean)))
 })
+
+test_that("`cost = 'sens'` is the sum of the sensitivity and specificity", {
+  fs <- small_fs("lr", cost = "sens")
+  fs$cross_val$current_run  <- 1L
+  fs$cross_val$current_fold <- 1L
+  fs <- .fitmodel(fs, create_form("class", "f1"))
+  cv  <- fs$cross_val$Run1$Fold1
+  tst <- fs$data$class[cv$test_rows]
+  prd <- ifelse(cv$test_predicts >= 0.5, "dis", "ctl")
+  sens <- sum(prd == "dis" & tst == "dis") / sum(tst == "dis")  # level 2 positive
+  spec <- sum(prd == "ctl" & tst == "ctl") / sum(tst == "ctl")
+  val  <- .cost(fs)
+  expect_equal(val, sens + spec)
+  expect_gt(val, 1)                    # better than chance, 1 = 0.5 + 0.5
+  expect_equal(small_fs("lr", cost = "spec")$cost_fxn$display_name,
+               "Sensitivity + Specificity")
+})
+
+test_that("`cost = 'AUC'` is the AUC of the test fold", {
+  fs  <- small_fs("lr", cost = "AUC")
+  val <- fold_cost(fs)
+  expect_equal(fs$cost_fxn$display_name, "AUC")
+  expect_true(fs$cost_fxn$maximize)
+  expect_gt(val, 0.5)
+  expect_lte(val, 1)
+  fs <- at_fold(fs)
+  fs <- .fitmodel(fs, create_form("class", "f1"))
+  cv <- fs$cross_val$Run1$Fold1
+  expect_equal(val, calc_auc(fs$data$class[cv$test_rows], cv$test_predicts))
+})
+
+test_that("`cost = 'MSE'` is the mean squared error of the test fold", {
+  fs <- small_fs("lm", cost = "MSE")
+  expect_false(fs$cost_fxn$maximize)
+  val <- fold_cost(fs)
+  fs  <- .fitmodel(at_fold(fs), create_form("y", "f1"))
+  cv  <- fs$cross_val$Run1$Fold1
+  expect_equal(val, mean((cv$test_predicts - fs$data$y[cv$test_rows])^2))
+  expect_lt(val, var(fs$data$y))     # the model is better than the mean
+})
