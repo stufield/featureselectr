@@ -62,7 +62,10 @@ test_that("`plot()` can render a search of a cost to minimize", {
   p <- plot(fs_mse)
   expect_s3_class(p, "patchwork")
   expect_equal(ggplot2::get_labs(p$patches$plots[[1L]])$y, "MSE")
-  expect_no_error(suppressWarnings(ggplot2::ggplotGrob(p)))
+  # build both plots: the layers and scales are valid (no graphics device)
+  expect_no_error(suppressWarnings(
+    lapply(c(p$patches$plots, list(p)), ggplot2::ggplot_build)
+  ))
 })
 
 test_that("`plot()` needs a completed search, and at least 10 values per step", {
@@ -82,7 +85,7 @@ test_that("`plot_cross()` shows the prevalence of the class in each fold", {
   expect_equal(ggplot2::get_labs(p)$title, "Prevalence of 'ctl' in Cross-Folds")
   # a stratified fold has the prevalence of the full set: 50%
   expect_true(all(abs(p$data$prop - 0.5) < 0.1))
-  expect_no_error(suppressWarnings(ggplot2::ggplotGrob(p)))
+  expect_no_error(suppressWarnings(ggplot2::ggplot_build(p)))
 })
 
 test_that("`plot_cross()` is an error for a response that is not binary", {
