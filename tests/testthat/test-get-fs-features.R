@@ -56,7 +56,34 @@ test_that("`get_fs_features()` S3 print method", {
   expect_snapshot(x)
 })
 
-# Edge cases ----
+# Minimize: MSE ----
+test_that("`get_fs_features()` picks the minimum of a cost to minimize (forward)", {
+  fs <- suppressMessages(Search(small_fs("lm", "forward", cost = "MSE")))
+  prog <- fs$cross_val$search_progress
+  expect_false(fs$cost_fxn$maximize)
+  best <- which.min(prog$cost_mean)
+  res  <- get_fs_features(fs)
+  expect_equal(res$features_max,
+               intersect(fs$candidate_features, head(prog$cumul_features, best)))
+})
+
+test_that("`get_fs_features()` picks the minimum of a cost to minimize (backward)", {
+  fs <- suppressMessages(Search(small_fs("lm", "backward", cost = "MSE")))
+  prog <- fs$cross_val$search_progress
+  best <- which.min(prog$cost_mean)
+  res  <- get_fs_features(fs)
+  dropped <- setdiff(head(prog$elim_features, best), "All")
+  expect_equal(res$features_max, setdiff(fs$candidate_features, dropped))
+})
+
+test_that("`get_fs_features()` of a cost to maximize is unchanged", {
+  fs <- suppressMessages(Search(small_fs("lr", "forward", cost = "AUC")))
+  prog <- fs$cross_val$search_progress
+  best <- which.max(prog$cost_mean)
+  expect_equal(get_fs_features(fs)$features_max,
+               intersect(fs$candidate_features, head(prog$cumul_features, best)))
+})
+
 test_that("`get_fs_features()` has a result when all models are within the SE", {
   # a backward search with no model outside the SE of the best (noisy)
   fs <- suppressMessages(Search(small_fs("lm", "backward", cost = "MSE")))

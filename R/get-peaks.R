@@ -7,6 +7,9 @@
 #'
 #' @param type Whether forward or backward calculations should be made.
 #'
+#' @param maximize `logical(1)`. Is the cost function maximized (e.g. AUC)
+#'   or minimized (e.g. MSE)? The "peak" is the *best* model.
+#'
 #' @return A `numeric(3)` object containing:
 #'   `c(index of peak,
 #'      index of p = 0.05,
@@ -14,9 +17,13 @@
 #'
 #' @importFrom stats median wilcox.test setNames
 #' @noRd
-get_peak_wilcox <- function(x, type = c("forward", "backward")) {
+get_peak_wilcox <- function(x, type = c("forward", "backward"),
+                            maximize = TRUE) {
 
   forward <- match.arg(type) == "forward"
+  if ( !maximize ) {
+    x <- -x      # the best model is then the maximum
+  }
 
   if ( nrow(x) < 10L ) {
     stop(
@@ -71,12 +78,16 @@ get_peak_wilcox <- function(x, type = c("forward", "backward")) {
 #'
 #' @param x The `"boxtbl"` object created during the S3 plot method.
 #' @param type Whether forward or backward calculations should be made.
+#' @param maximize `logical(1)`. Is the cost function maximized or minimized?
 #' @return vector of length 3: `c(index of peak, index of -1se, index of -1.96se)`
 #' @keywords internal
 #' @noRd
-get_peak_se <- function(x, type = c("forward", "backward")) {
+get_peak_se <- function(x, type = c("forward", "backward"), maximize = TRUE) {
 
   forward     <- match.arg(type) == "forward"
+  if ( !maximize ) {
+    x <- -x      # the best model is then the maximum
+  }
   cost_mean   <- apply(x, 2, mean)
   peak_idx    <- unname(which.max(cost_mean))
   box_max_est <- max(cost_mean)                             # max cost value

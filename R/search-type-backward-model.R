@@ -139,7 +139,8 @@ plot.fs_backward_model <- function(x, notch = TRUE, ...) {
                     get_seq(restbl$elim_features), restbl$elim_features))
 
   box_cols <- rep(col_palette$lightgrey, nrow(restbl))
-  idx      <- get_peak_wilcox(bxtbl, type = "back")
+  idx      <- get_peak_wilcox(bxtbl, type = "back",
+                              maximize = x$cost_fxn$maximize)
   tmp_col  <- c("red",  # box colors by Wilcox signed rank test
                 col_palette$purple, col_palette$lightgreen)
 
@@ -156,7 +157,8 @@ plot.fs_backward_model <- function(x, notch = TRUE, ...) {
       y.lab = x$cost_fxn$display_name, x.lab = x_lab,
       notch = notch, cols = box_cols, ...)
 
-  idx     <- get_peak_se(bxtbl, type = "back")
+  idx     <- get_peak_se(bxtbl, type = "back",
+                         maximize = x$cost_fxn$maximize)
   ci_cols <- c(Peak      = "red",   # line dots by mean - 1se; mean - 1.96se
                Features  = col_palette$lightgrey,
                "1*se"    = col_palette$purple,
