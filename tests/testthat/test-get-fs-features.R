@@ -23,13 +23,8 @@ test_that("`get_fs_features()` error catch for incomplete search objects", {
 
   # this is for an incomplete fs_object
   expect_error(
-    expect_message(
-      expect_message(
-        get_fs_features(fs_obj),
-        "Feature selection not yet"
-      ),
-      "Nothing to do here. Perhaps run"
-    )
+    get_fs_features(fs_obj),
+    "Feature selection has not yet been performed on this object. Perhaps run"
   )
 })
 

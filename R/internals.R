@@ -39,11 +39,9 @@ check_complete <- function(x) {
   if ( !x$search_complete ) {
     obj <- as.character(sys.calls()[[1L]][2L])
     stop(
-      signal_oops("Feature selection not yet been performed on this object."),
-      signal_info(
-        paste0("Nothing to do here. Perhaps run ",
-               .code(sprintf("Search(%s)", obj)), "?")
-      )
+      "Feature selection has not yet been performed on this object. ",
+      "Perhaps run ", .code(sprintf("Search(%s)", obj)), "?",
+      call. = FALSE
     )
   }
   invisible()
