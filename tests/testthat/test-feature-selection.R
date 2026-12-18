@@ -81,3 +81,29 @@ test_that("`feature_selection()` checks the `candidate_features`", {
                "The response 'class' cannot be a candidate feature.",
                fixed = TRUE)
 })
+
+
+# Input of `runs`, `folds` and `random_seed` ----
+test_that("`feature_selection()` checks `runs`, `folds` and `random_seed`", {
+  d  <- small_data()
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  fs <- function(...) feature_selection(d, c("f1", "f2"), mt, st, ...)
+  expect_s3_class(fs(runs = 3L, folds = 4L, random_seed = 7L), "feature_select")
+  expect_s3_class(fs(runs = 3, folds = 4, random_seed = -7), "feature_select")
+  for ( bad in list(0L, -1L, 1.5, NA_integer_, Inf, "2", c(2L, 3L), NULL) ) {
+    expect_error(fs(runs = bad), "`runs` must be a single whole number >= 1.",
+                 fixed = TRUE)
+    expect_error(fs(folds = bad), "`folds` must be a single whole number >= 1.",
+                 fixed = TRUE)
+  }
+  expect_error(fs(random_seed = 1.5), "`random_seed` must be a single whole",
+               fixed = TRUE)
+  expect_error(fs(random_seed = NA_integer_), "`random_seed` must be",
+               fixed = TRUE)
+  expect_error(fs(random_seed = NULL), "`random_seed` must be", fixed = TRUE)
+  expect_error(fs(folds = 41L),
+               "`folds` (41) cannot be more than the rows of `data` (40).",
+               fixed = TRUE)
+  expect_s3_class(fs(folds = 40L), "feature_select")   # leave-one-out
+})
