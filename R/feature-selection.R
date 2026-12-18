@@ -138,6 +138,8 @@ feature_selection <- function(data, candidate_features, model_type,
     data <- as.data.frame(data)      # `data.frame()` made names syntactic
   }
 
+  check_candidates(candidate_features, data, model_type$response)
+
   cost_str <- match.arg(cost)
   cost_fxn <- switch(cost_str,
                      sens = cost_sens_spec(),

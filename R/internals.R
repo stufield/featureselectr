@@ -121,3 +121,34 @@ parallel_setup <- function(num_cores) {
   }
   num_cores
 }
+
+
+#' Check the Candidate Features
+#'
+#' The candidates are in the data, and are not the response (a model of the
+#'   response by itself). Otherwise `Search()` fails deep inside a model fit.
+#'
+#' @param x `character(n)`. The candidate features.
+#' @param data The data frame.
+#' @param response `character(1)`. The response column.
+#' @noRd
+check_candidates <- function(x, data, response) {
+  if ( !is.character(x) || length(x) == 0L || anyNA(x) ) {
+    stop("`candidate_features` must be a character vector of column names.",
+         call. = FALSE)
+  }
+  if ( anyDuplicated(x) > 0L ) {
+    stop("`candidate_features` must be unique: ",
+         value(unique(x[duplicated(x)])), " more than once.", call. = FALSE)
+  }
+  miss <- setdiff(x, names(data))
+  if ( length(miss) > 0L ) {
+    stop("The `candidate_features` are not in `names(data)`: ",
+         value(miss), call. = FALSE)
+  }
+  if ( response %in% x ) {
+    stop("The response ", value(response), " cannot be a candidate feature.",
+         call. = FALSE)
+  }
+  invisible(x)
+}

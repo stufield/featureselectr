@@ -60,3 +60,24 @@ test_that("`feature_selection()` keeps the names of the columns of a tibble", {
   fs <- suppressMessages(Search(fs))
   expect_true(fs$search_complete)
 })
+
+
+# Input of `candidate_features` ----
+test_that("`feature_selection()` checks the `candidate_features`", {
+  d  <- small_data()
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  fs <- function(ft) feature_selection(d, ft, mt, st, runs = 2L, folds = 2L)
+  expect_s3_class(fs(c("f1", "f2")), "feature_select")
+  expect_error(fs(character(0)), "must be a character vector of column names")
+  expect_error(fs(NULL), "must be a character vector of column names")
+  expect_error(fs(1:2), "must be a character vector of column names")
+  expect_error(fs(c("f1", NA)), "must be a character vector of column names")
+  expect_error(fs(c("f1", "f2", "f1")), "must be unique: 'f1' more than once",
+               fixed = TRUE)
+  expect_error(fs(c("f1", "nope", "zzz")),
+               "not in `names(data)`: 'nope', 'zzz'", fixed = TRUE)
+  expect_error(fs(c("f1", "class")),
+               "The response 'class' cannot be a candidate feature.",
+               fixed = TRUE)
+})
