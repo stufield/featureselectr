@@ -1,12 +1,4 @@
 
-# Setup ----
-# one fold of a `feature_select` object, as `Search()` sets it
-at_fold <- function(fs, run = 1L, fold = 1L) {
-  fs$cross_val$current_run  <- run
-  fs$cross_val$current_fold <- fold
-  fs
-}
-
 # Testing ----
 test_that("`.fitmodel()` of a logistic regression adds the test predictions", {
   fs  <- at_fold(small_fs("lr"))
