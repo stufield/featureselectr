@@ -65,9 +65,6 @@ jobs:
             any::knitr
             any::remotes
             any::rmarkdown
-            github::stufield/helpr
-            github::stufield/libml
-            github::stufield/wranglr
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2
