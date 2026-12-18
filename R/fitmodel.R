@@ -85,7 +85,8 @@
 
   # ensure response is continuous
   if ( !is.numeric(x$data[[x$model_type$response]]) ) {
-    x$data[[x$model_type$response]] <- numeric(x$data[[x$model_type$response]])
+    x$data[[x$model_type$response]] <-
+      as.numeric(as.character(x$data[[x$model_type$response]]))
   }
 
   run  <- get_run(x)
