@@ -1,0 +1,39 @@
+
+# Testing ----
+test_that("`parallel_setup()` is 1 core with no message, and checks the input", {
+  expect_equal(parallel_setup(1L), 1L)
+  expect_equal(parallel_setup(1), 1L)         # a whole number is fine
+  expect_silent(parallel_setup(1L))
+  for ( bad in list(0L, -1L, 1.5, NA_integer_, "2", c(2L, 3L), NULL) ) {
+    expect_error(parallel_setup(bad), "`num_cores` must be a single whole number",
+                 fixed = TRUE)
+  }
+})
+
+test_that("`parallel_setup()` uses the cores of a Linux or macOS system", {
+  for ( sys in c("x86_64, linux-gnu", "aarch64, darwin20") ) {
+    expect_message(res <- parallel_setup(3L, sys),
+                   "Using 3 CPU cores for parallel processing.")
+    expect_equal(res, 3L)
+    expect_type(res, "integer")
+  }
+})
+
+test_that("`parallel_setup()` falls back to 1 core on Windows, and errors on others", {
+  expect_message(
+    expect_message(res <- parallel_setup(4L, "x86_64, mingw32"),
+                   "Parallel processing is not supported on Windows"),
+    "Setting `num_cores = 1L` and continuing in serial."
+  )
+  expect_equal(res, 1L)
+  expect_error(parallel_setup(4L, "sparc, solaris"),
+               "Unknown operating system: 'sparc, solaris'", fixed = TRUE)
+  expect_equal(parallel_setup(1L, "sparc, solaris"), 1L)  # serial: no check
+})
+
+test_that("`Search()` is an error for `num_cores = 0`", {
+  out <- capture.output(
+    expect_error(Search(small_fs(), num_cores = 0L),
+                 "`num_cores` must be a single whole number >= 1.", fixed = TRUE)
+  )
+})
