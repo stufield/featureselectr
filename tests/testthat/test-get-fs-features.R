@@ -55,3 +55,27 @@ test_that("`get_fs_features()` S3 print method", {
   expect_s3_class(x, "fs_features")
   expect_snapshot(x)
 })
+
+# Edge cases ----
+test_that("`get_fs_features()` has a result when all models are within the SE", {
+  # a backward search with no model outside the SE of the best (noisy)
+  fs <- suppressMessages(Search(small_fs("lm", "backward", cost = "MSE")))
+  prog <- fs$cross_val$search_progress
+  prog$cost_mean <- rep(prog$cost_mean[1L], nrow(prog))   # all equal
+  fs$cross_val$search_progress <- prog
+  res <- expect_no_error(get_fs_features(fs))
+  expect_s3_class(res, "fs_features")
+  expect_equal(res$features_1se, tail(prog$elim_features, 1L))
+  expect_equal(res$features_2se, tail(prog$elim_features, 1L))
+})
+
+test_that("`get_fs_features()` has a result when the SE of the best model is 0", {
+  fs <- suppressMessages(Search(small_fs("lr", "forward")))
+  tbl <- fs$cross_val$cost_tables
+  for ( step in names(tbl) ) {            # no variance among the folds
+    tbl[[step]] <- lapply(tbl[[step]], function(.x) .x * 0 + 0.7)
+  }
+  fs$cross_val$cost_tables <- tbl
+  res <- expect_no_error(get_fs_features(fs))
+  expect_equal(res$features_1se, res$features_max)
+})

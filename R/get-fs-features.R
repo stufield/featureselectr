@@ -79,8 +79,9 @@ get_fs_features.fs_forward_model <- function(x) {
   restbl$se2 <- box_max_est - restbl$cost_mean < (se * 1.96)
 
   max  <- head(restbl$cumul_features, max_idx)
-  idx1 <- which(restbl$se1)[1L] - 1L
-  idx2 <- which(restbl$se2)[1L] - 1L
+  # no model is within the SE of the best if its SE is 0: it is the best
+  idx1 <- na_or(which(restbl$se1)[1L] - 1L, max_idx)
+  idx2 <- na_or(which(restbl$se2)[1L] - 1L, max_idx)
 
   se1  <- head(restbl$cumul_features, idx1)
   se2  <- head(restbl$cumul_features, idx2)
@@ -114,8 +115,10 @@ get_fs_features.fs_backward_model <- function(x) {
   restbl$se2 <- box_max_est - restbl$cost_mean < (se * 1.96)
 
   max  <- tail(restbl$elim_features, -max_idx)
-  idx1 <- which(!restbl$se1)[1L]
-  idx2 <- which(!restbl$se2)[1L]
+  # no model is outside the SE of the best: the smallest model is within it
+  last <- nrow(restbl) - 1L
+  idx1 <- na_or(which(!restbl$se1)[1L], last)
+  idx2 <- na_or(which(!restbl$se2)[1L], last)
   se1  <- tail(restbl$elim_features, -idx1)
   se2  <- tail(restbl$elim_features, -idx2)
 
@@ -125,4 +128,9 @@ get_fs_features.fs_backward_model <- function(x) {
          features_2se = intersect(x$candidate_features, se2)),
     class = c("fs_features", "list")
   )
+}
+
+# `x`, or `default` if `x` is `NA` (e.g. the first of nothing: `which()[1L]`)
+na_or <- function(x, default) {
+  if ( is.na(x) ) default else x
 }
