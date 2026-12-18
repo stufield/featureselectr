@@ -48,3 +48,21 @@ test_that("`check_pkg()` is silent for installed packages, and names those missi
                "The 'notapkgxyz', 'nopkg2' packages must be installed to test.",
                fixed = TRUE)
 })
+
+test_that("`.onLoad()` registers the internal S3 methods", {
+  expect_no_error(.onLoad())
+  expect_true(is.function(getS3method(".cost", "fs_auc", envir = asNamespace("featureselectr"))))
+  expect_true(is.function(getS3method(".fitmodel", "fs_nb", envir = asNamespace("featureselectr"))))
+})
+
+test_that("`register_s3_method()` checks its input", {
+  expect_error(register_s3_method(1, ".cost", "fs_auc"), "is.character(pkg)",
+               fixed = TRUE)
+  expect_error(register_s3_method("featureselectr", c(".a", ".b"), "fs_auc"),
+               "length(generic) == 1L", fixed = TRUE)
+  expect_error(register_s3_method("featureselectr", ".cost", "fs_auc", fun = 1),
+               "is.function(fun)", fixed = TRUE)
+  expect_no_error(
+    register_s3_method("featureselectr", ".cost", "fs_auc", fun = .cost.fs_auc)
+  )
+})
