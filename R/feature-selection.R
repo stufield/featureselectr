@@ -140,28 +140,8 @@ feature_selection <- function(data, candidate_features, model_type,
   }
 
   check_candidates(candidate_features, data, model_type$response)
-  check_count(runs, "runs")
-  check_count(folds, "folds")
-  check_count(random_seed, "random_seed", min = -.Machine$integer.max)
-  for ( arg in c("stratify", "bootstrap") ) {
-    if ( !isTRUE(get(arg)) && !isFALSE(get(arg)) ) {
-      stop("`", arg, "` must be `TRUE` or `FALSE`.", call. = FALSE)
-    }
-  }
-  if ( bootstrap ) {
-    stop("`bootstrap = TRUE` is not implemented: the data are set up in ",
-         "cross-validation folds. Use `runs` and `folds`.", call. = FALSE)
-  }
-  if ( !is.null(strat_column) &&
-       !( is.character(strat_column) && length(strat_column) == 1L &&
-          strat_column %in% names(data) ) ) {
-    stop("`strat_column` must be `NULL` or a single column name of `data`.",
-         call. = FALSE)
-  }
-  if ( folds > nrow(data) ) {
-    stop("`folds` (", folds, ") cannot be more than the rows of `data` (",
-         nrow(data), ").", call. = FALSE)
-  }
+  check_cv_args(data, runs, folds, random_seed, stratify, bootstrap,
+                strat_column)
 
   cost_str <- match.arg(cost)
   check_model_cost(model_type, cost_str, data)
