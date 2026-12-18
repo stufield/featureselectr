@@ -51,8 +51,9 @@ test_that("`check_pkg()` is silent for installed packages, and names those missi
 
 test_that("`.onLoad()` registers the internal S3 methods", {
   expect_no_error(.onLoad())
-  expect_true(is.function(getS3method(".cost", "fs_auc", envir = asNamespace("featureselectr"))))
-  expect_true(is.function(getS3method(".fitmodel", "fs_nb", envir = asNamespace("featureselectr"))))
+  ns <- asNamespace("featureselectr")
+  expect_true(is.function(getS3method(".cost", "fs_auc", envir = ns)))
+  expect_true(is.function(getS3method(".fitmodel", "fs_nb", envir = ns)))
 })
 
 test_that("`register_s3_method()` checks its input", {

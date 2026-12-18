@@ -75,7 +75,7 @@ test_that("the forward `Search()` adds 1 feature at each step", {
   fs <- suppressMessages(Search(small_fs("lr", "forward", runs = 3L, folds = 2L)))
   prog <- fs$cross_val$search_progress
   expect_true(fs$search_complete)
-  expect_equal(prog$step, 1:3)                         # `max_steps = 3L`
+  expect_equal(prog$step, 1:3)                         # 3 is the `max_steps`
   expect_equal(prog$cumul_features[1L], "f1")          # the informative one
   expect_setequal(prog$cumul_features, c("f1", "f2", "f3"))
   expect_false(anyDuplicated(prog$cumul_features) > 0L)

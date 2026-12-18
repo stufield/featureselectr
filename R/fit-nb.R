@@ -51,7 +51,7 @@
   tables <- lapply(x, .estimate)
 
   # fix names of dimnames
-  for ( i in seq_len(length(tables)) ) {
+  for ( i in seq_along(tables) ) {
     names(dimnames(tables[[i]])) <- c(response, colnames(x)[i])
   }
 
