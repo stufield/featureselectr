@@ -70,8 +70,6 @@ an error:
   `libml` is a tibble, so the probability of the 2nd class is taken with `[[`.
   `plot()` of a search says to install `patchwork`, which stays in `Suggests`,
   when it is missing.
-* `is_seq()` is a copy of the 1-line function of `helpr`, which is not
-  exported and was fetched with `getFromNamespace()`.
 * Remove the unused internal `.stripLMC()` (a copy of `libml::stripLMC()`) and
   the check for the `parallel` package, which is part of R.
 
