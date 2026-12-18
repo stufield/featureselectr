@@ -181,3 +181,40 @@ test_that("`feature_selection()` needs a binary response for a classification", 
   d$class <- as.integer(d$class)     # numeric 0/1 is fine
   expect_s3_class(small_fs("nb", data = d), "feature_select")
 })
+
+
+# `update()` ----
+# `update()` evaluates the original call: made here, in the test
+test_that("`update()` changes the arguments and keeps the others", {
+  d  <- small_data()
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  fs  <- feature_selection(d, c("f1", "f2"), mt, st, runs = 2L, folds = 2L)
+  fs2 <- update(fs, folds = 4L, cost = "sens")
+  expect_equal(fs2$folds, 4L)
+  expect_equal(fs2$runs, 2L)                     # kept
+  expect_equal(fs2$cost, "sens")
+  expect_equal(fs2$random_seed, fs$random_seed)  # the same seed, if not set
+  expect_equal(update(fs, random_seed = 5L)$random_seed, 5L)
+  expect_equal(update(fs)$cross_val, fs$cross_val)
+})
+
+test_that("`update()` is an error for an argument that is not named", {
+  d  <- small_data()
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  fs <- feature_selection(d, c("f1", "f2"), mt, st)
+  expect_error(update(fs, 3L),
+               "All arguments to `update()` must be named: `argument = value`.",
+               fixed = TRUE)
+  expect_error(update(fs, folds = 3L, "sens"), "must be named", fixed = TRUE)
+})
+
+test_that("`update()` checks the new arguments, as the constructor", {
+  d  <- small_data()
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  fs <- feature_selection(d, c("f1", "f2"), mt, st)
+  expect_error(update(fs, folds = 0L), "`folds` must be a single whole number")
+  expect_error(update(fs, cost = "MSE"), "does not fit a classification model")
+})
