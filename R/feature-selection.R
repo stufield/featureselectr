@@ -164,6 +164,7 @@ feature_selection <- function(data, candidate_features, model_type,
   }
 
   cost_str <- match.arg(cost)
+  check_model_cost(model_type, cost_str, data)
   cost_fxn <- switch(cost_str,
                      sens = cost_sens_spec(),
                      spec = cost_sens_spec(),

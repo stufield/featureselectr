@@ -163,3 +163,30 @@ check_count <- function(x, name, min = 1L) {
   }
   invisible(x)
 }
+
+
+# The cost must fit the model: `.cost()` of a classification cost (AUC, sens,
+#   spec) needs a binary response and the probabilities of `lr` and `nb`, and
+#   those of a regression cost (R2, CCC, MSE) a numeric response and the
+#   predictions of `lm`. The other combinations only fail deep in `Search()`.
+check_model_cost <- function(model_type, cost, data) {
+  response <- model_type$response
+  if ( inherits(model_type, c("fs_lr", "fs_nb")) ) {
+    ok <- c("AUC", "sens", "spec")
+    n_class <- length(unique(stats::na.omit(data[[response]])))
+    if ( n_class != 2L ) {
+      stop("The response ", value(response), " must have exactly 2 classes ",
+           "for a logistic regression or naive Bayes model, not ", n_class,
+           ".", call. = FALSE)
+    }
+  } else {
+    ok <- c("R2", "CCC", "MSE")
+  }
+  if ( !cost %in% ok ) {
+    stop("`cost = ", encodeString(cost, quote = "\""), "` does not fit a ",
+         ifelse(inherits(model_type, "fs_lm"), "linear regression",
+                "classification"), " model. Choose one of: ",
+         value(ok), call. = FALSE)
+  }
+  invisible(cost)
+}
