@@ -294,7 +294,7 @@ is_feature_select <- function(x) {
 #' @export
 update.feature_select <- function(object, ...) {
 
-  if ( object$search_complete && interactive() ) {
+  if ( object$search_complete && is_interactive() ) {
     over_write <- readline(
       paste("This `feature_select` object has already been completed,",
             "do you wish to over-write? [y/n]: ")
@@ -323,4 +323,10 @@ update.feature_select <- function(object, ...) {
     .call[[arg]] <- call_update[[arg]]
   }
   eval.parent(.call)
+}
+
+
+# `interactive()` is compiled into the code of a package: it cannot be mocked
+is_interactive <- function() {
+  interactive()
 }
