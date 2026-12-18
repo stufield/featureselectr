@@ -24,6 +24,7 @@ Depends:
 Imports:
     dplyr,
     ggplot2,
+    libml,
     parallel,
     tibble,
     tidyr,

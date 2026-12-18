@@ -42,6 +42,7 @@ jobs:
           extra-packages:
             any::covr
             github::stufield/helpr
+            github::stufield/libml
             github::stufield/wranglr
           needs: coverage
 

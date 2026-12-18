@@ -66,6 +66,7 @@ jobs:
             any::remotes
             any::rmarkdown
             github::stufield/helpr
+            github::stufield/libml
             github::stufield/wranglr
           needs: check
 
