@@ -223,3 +223,12 @@ check_pkg <- function(pkg, why) {
   }
   invisible(pkg)
 }
+
+
+# A single string that is not missing (nor blank): a column, a title, ...
+check_string <- function(x, name) {
+  if ( !is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x) ) {
+    stop("`", name, "` must be a single, non-empty string.", call. = FALSE)
+  }
+  invisible(x)
+}

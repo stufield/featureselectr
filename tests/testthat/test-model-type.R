@@ -22,3 +22,12 @@ test_that("the `model_type_*()` S3 print methods", {
   expect_snapshot(model_type_lm("bar"))
   expect_snapshot(model_type_nb("baz"))
 })
+
+test_that("the `model_type_*()` functions check that `response` is a string", {
+  for ( fun in list(model_type_lr, model_type_nb, model_type_lm) ) {
+    for ( bad in list(1, NA_character_, "", c("a", "b"), NULL, TRUE) ) {
+      expect_error(fun(bad), "`response` must be a single, non-empty string.",
+                   fixed = TRUE)
+    }
+  }
+})

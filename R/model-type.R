@@ -32,6 +32,7 @@ NULL
 #'
 #' @export
 model_type_lr <- function(response = "Response") {
+  check_string(response, "response")
   as.list(environment()) |> add_class("fs_lr")
 }
 
@@ -44,6 +45,7 @@ model_type_lr <- function(response = "Response") {
 #'
 #' @export
 model_type_nb <- function(response = "Response") {
+  check_string(response, "response")
   as.list(environment()) |> add_class("fs_nb")
 }
 
@@ -56,6 +58,7 @@ model_type_nb <- function(response = "Response") {
 #'
 #' @export
 model_type_lm <- function(response = "Response") {
+  check_string(response, "response")
   as.list(environment()) |> add_class("fs_lm")
 }
 
