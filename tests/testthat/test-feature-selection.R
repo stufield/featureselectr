@@ -47,7 +47,6 @@ test_that("`feature_selection()` checks that `data` is a data frame, first", {
 })
 
 test_that("`feature_selection()` keeps the names of the columns of a tibble", {
-  skip_if_not_installed("tibble")
   d <- small_data()
   names(d)[names(d) == "f2"] <- "my feature-2"
   tbl <- tibble::as_tibble(d)

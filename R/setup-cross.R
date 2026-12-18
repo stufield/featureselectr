@@ -167,7 +167,6 @@ setup_cross_strat.feature_select <- function(x) {
 #'
 #' @export
 plot_cross <- function(x) {
-  check_pkg(c("dplyr", "tibble", "tidyr"), "to plot the cross-validation")
   resp <- x$model_type$response
   class_vec <- x$data[[resp]]
   tab  <- table(x$data[[resp]])
