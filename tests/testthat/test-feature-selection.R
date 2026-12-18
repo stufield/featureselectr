@@ -135,3 +135,49 @@ test_that("`feature_selection()` checks `stratify`, `bootstrap` and `strat_colum
   expect_equal(x$cross_val$strat_column, "class")
   expect_equal(fs()$cross_val$strat_column, "class")    # the default: response
 })
+
+
+# The `cost` fits the model ----
+test_that("`feature_selection()` accepts the costs that fit the model type", {
+  for ( cst in c("AUC", "sens", "spec") ) {
+    expect_s3_class(small_fs("lr", cost = cst), "feature_select")
+    expect_s3_class(small_fs("nb", cost = cst), "feature_select")
+  }
+  for ( cst in c("R2", "CCC", "MSE") ) {
+    expect_s3_class(small_fs("lm", cost = cst), "feature_select")
+  }
+})
+
+test_that("`feature_selection()` errors for a cost that does not fit the model", {
+  for ( cst in c("R2", "CCC", "MSE") ) {
+    expect_error(small_fs("lr", cost = cst),
+                 "does not fit a classification model. Choose one of: 'AUC'")
+    expect_error(small_fs("nb", cost = cst), "does not fit a classification")
+  }
+  for ( cst in c("AUC", "sens", "spec") ) {
+    expect_error(small_fs("lm", cost = cst),
+                 "does not fit a linear regression model. Choose one of: 'R2'")
+  }
+  # the default cost is for a classification
+  expect_error(
+    feature_selection(small_data(), "f1", model_type_lm("y"),
+                      search_type_forward_model()),
+    "`cost = \"AUC\"` does not fit a linear regression model", fixed = TRUE
+  )
+})
+
+test_that("`feature_selection()` needs a binary response for a classification", {
+  d <- small_data()
+  d$class <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  expect_error(small_fs("lr", data = d),
+               "must have exactly 2 classes for a logistic regression or naive",
+               fixed = TRUE)
+  expect_error(small_fs("nb", data = d), "not 3.", fixed = TRUE)
+  d$class <- "a"
+  expect_error(small_fs("lr", data = d), "not 1.", fixed = TRUE)
+  d <- small_data()
+  d$class[3L] <- NA                  # a missing value is not a class
+  expect_s3_class(small_fs("lr", data = d), "feature_select")
+  d$class <- as.integer(d$class)     # numeric 0/1 is fine
+  expect_s3_class(small_fs("nb", data = d), "feature_select")
+})
