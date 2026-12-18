@@ -31,11 +31,12 @@
 #'
 #' @param folds `integer(1)`. How many fold cross-validation to perform.
 #'
-#' @param bootstrap `logical(1)`. Should data be bootstrapped rather
-#'   than set up in cross-validation folds? The result is multiple runs
-#'   (defined by runs) with 1 Fold each. The full data set will be sampled
+#' @param bootstrap `logical(1)`. Not implemented (yet): must be `FALSE`.
+#'   The intention is to bootstrap the data, rather than set it up in
+#'   cross-validation folds. The result would be multiple runs
+#'   (defined by runs) with 1 Fold each. The full data set would be sampled
 #'   with replacement to generate a training set of equivalent size.
-#'   The samples not chosen during sampling make up the test set.
+#'   The samples not chosen during sampling would make up the test set.
 #'
 #' @param stratify `logical(1)`. Should cross-validation folds be
 #'   stratified based upon the column specified in `strat_column`?
@@ -142,6 +143,21 @@ feature_selection <- function(data, candidate_features, model_type,
   check_count(runs, "runs")
   check_count(folds, "folds")
   check_count(random_seed, "random_seed", min = -.Machine$integer.max)
+  for ( arg in c("stratify", "bootstrap") ) {
+    if ( !isTRUE(get(arg)) && !isFALSE(get(arg)) ) {
+      stop("`", arg, "` must be `TRUE` or `FALSE`.", call. = FALSE)
+    }
+  }
+  if ( bootstrap ) {
+    stop("`bootstrap = TRUE` is not implemented: the data are set up in ",
+         "cross-validation folds. Use `runs` and `folds`.", call. = FALSE)
+  }
+  if ( !is.null(strat_column) &&
+       !( is.character(strat_column) && length(strat_column) == 1L &&
+          strat_column %in% names(data) ) ) {
+    stop("`strat_column` must be `NULL` or a single column name of `data`.",
+         call. = FALSE)
+  }
   if ( folds > nrow(data) ) {
     stop("`folds` (", folds, ") cannot be more than the rows of `data` (",
          nrow(data), ").", call. = FALSE)

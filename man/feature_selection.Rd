@@ -54,11 +54,12 @@ function. One of:
 \item{\code{sens} or \code{spec}}{Sensitivity + Specificity}
 }}
 
-\item{bootstrap}{\code{logical(1)}. Should data be bootstrapped rather
-than set up in cross-validation folds? The result is multiple runs
-(defined by runs) with 1 Fold each. The full data set will be sampled
+\item{bootstrap}{\code{logical(1)}. Not implemented (yet): must be \code{FALSE}.
+The intention is to bootstrap the data, rather than set it up in
+cross-validation folds. The result would be multiple runs
+(defined by runs) with 1 Fold each. The full data set would be sampled
 with replacement to generate a training set of equivalent size.
-The samples not chosen during sampling make up the test set.}
+The samples not chosen during sampling would make up the test set.}
 
 \item{stratify}{\code{logical(1)}. Should cross-validation folds be
 stratified based upon the column specified in \code{strat_column}?}

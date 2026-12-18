@@ -107,3 +107,31 @@ test_that("`feature_selection()` checks `runs`, `folds` and `random_seed`", {
                fixed = TRUE)
   expect_s3_class(fs(folds = 40L), "feature_select")   # leave-one-out
 })
+
+
+# Input of `stratify`, `bootstrap`, `strat_column` ----
+test_that("`feature_selection()` checks `stratify`, `bootstrap` and `strat_column`", {
+  d  <- small_data()
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  fs <- function(...) feature_selection(d, c("f1", "f2"), mt, st,
+                                        runs = 2L, folds = 2L, ...)
+  for ( bad in list(NA, "TRUE", 1L, c(TRUE, FALSE), NULL) ) {
+    expect_error(fs(stratify = bad), "`stratify` must be `TRUE` or `FALSE`.",
+                 fixed = TRUE)
+    expect_error(fs(bootstrap = bad), "`bootstrap` must be `TRUE` or `FALSE`.",
+                 fixed = TRUE)
+  }
+  expect_error(fs(bootstrap = TRUE), "`bootstrap = TRUE` is not implemented",
+               fixed = TRUE)
+  expect_error(fs(strat_column = "nope"), "`strat_column` must be `NULL` or",
+               fixed = TRUE)
+  expect_error(fs(strat_column = c("class", "f1")),
+               "`strat_column` must be `NULL` or", fixed = TRUE)
+  expect_error(fs(strat_column = 1L), "`strat_column` must be `NULL` or",
+               fixed = TRUE)
+  x <- fs(stratify = TRUE, strat_column = "class")
+  expect_true(x$cross_val$stratify)
+  expect_equal(x$cross_val$strat_column, "class")
+  expect_equal(fs()$cross_val$strat_column, "class")    # the default: response
+})
