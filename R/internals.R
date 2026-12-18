@@ -212,3 +212,14 @@ check_cv_args <- function(data, runs, folds, random_seed, stratify, bootstrap,
   }
   invisible()
 }
+
+
+# A package in `Suggests` that is needed: say so, before the work is done
+check_pkg <- function(pkg, why) {
+  missing <- !vapply(pkg, requireNamespace, NA, quietly = TRUE)
+  if ( any(missing) ) {
+    stop("The ", value(pkg[missing]), " package", if ( sum(missing) > 1L ) "s",
+         " must be installed ", why, ".", call. = FALSE)
+  }
+  invisible(pkg)
+}
