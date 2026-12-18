@@ -226,11 +226,9 @@ plot_cross <- function(x) {
       geom_vline(xintercept = seg_df$xend + 0.5, linetype = "longdash",
                  color = col_palette$lightgrey, alpha = 0.9)
   } else if ( length(tab) > 2L ) { # regression response
-    signal_info(
-      "Checking stratification of cross-folds for CONTINUOUS-type responses"
-    )
     # Kirk: please complete here when ready
-    stop("CONTINUOUS RESPONSES INCOMPLETE!")
+    stop("`plot_cross()` is not implemented for a continuous response.",
+         call. = FALSE)
   } else {
     stop("Incompatible levels of the `response` variable", call. = FALSE)
   }
