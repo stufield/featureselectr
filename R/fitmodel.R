@@ -18,7 +18,7 @@
 #' @param frmla the `fitmodel` generic S3 method performs the appropriate
 #'   search algorithm depending on the object class.
 #'   The `frmla =` param is the statistical model formula consistent with
-#'   one of: [stats::glm()], [stats::lm()], `.fit_nb()`. Future
+#'   one of: [stats::glm()], [stats::lm()], [libml::fit_nb()]. Future
 #'   model types should consider this structure when adding to the framework.
 #'
 #' @param A slightly modified version of `x`, with `run*fold` elements added
@@ -72,11 +72,13 @@
   tst_rows <- x$cross_val[[run]][[fold]]$test_rows
 
   mf    <- stats::model.frame(frmla, data = x$data[trn_rows, ])
-  fit   <- .fit_nb(frmla, data = mf)
+  fit   <- libml::fit_nb(frmla, data = mf)
   tst_p <- predict(fit, x$data[tst_rows, x$candidate_features, drop = FALSE],
                    type = "raw")
 
-  x$cross_val[[run]][[fold]]$test_predicts <- tst_p[, fit$levels[2L]]
+  # `predict()` is a tibble: `[[` is the numeric vector of the 2nd class,
+  #   where `[` is a 1-column tibble that the cost functions cannot use
+  x$cross_val[[run]][[fold]]$test_predicts <- tst_p[[fit$levels[2L]]]
   invisible(x)
 }
 
