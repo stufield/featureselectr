@@ -73,7 +73,7 @@ test_that("`cost = 'AUC'` is the AUC of the test fold", {
   fs <- at_fold(fs)
   fs <- .fitmodel(fs, create_form("class", "f1"))
   cv <- fs$cross_val$Run1$Fold1
-  expect_equal(val, calc_auc(fs$data$class[cv$test_rows], cv$test_predicts))
+  expect_equal(val, libml::calc_auc(fs$data$class[cv$test_rows], cv$test_predicts))
 })
 
 test_that("`cost = 'MSE'` is the mean squared error of the test fold", {
@@ -84,4 +84,11 @@ test_that("`cost = 'MSE'` is the mean squared error of the test fold", {
   cv  <- fs$cross_val$Run1$Fold1
   expect_equal(val, mean((cv$test_predicts - fs$data$y[cv$test_rows])^2))
   expect_lt(val, var(fs$data$y))     # the model is better than the mean
+})
+
+test_that("`cost = 'AUC'` is an error for a fold with a missing prediction", {
+  fs <- at_fold(small_fs("lr", cost = "AUC"))
+  fs <- .fitmodel(fs, create_form("class", "f1"))
+  fs$cross_val$Run1$Fold1$test_predicts[2L] <- NA      # was silently ranked
+  expect_error(.cost(fs), "cannot have missing values", fixed = TRUE)
 })

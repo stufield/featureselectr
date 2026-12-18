@@ -9,24 +9,6 @@ test_that("`is_seq()` and `get_seq()` recognise and shorten SOMAmer sequence IDs
   expect_equal(is_seq(character(0)), logical(0))
 })
 
-test_that("`calc_auc()` is the AUC, never below 0.5", {
-  truth <- factor(rep(c("a", "b"), each = 5L))
-  expect_equal(calc_auc(truth, c(1:5, 6:10)), 1)           # perfect
-  expect_equal(calc_auc(truth, c(6:10, 1:5)), 1)           # perfect, reversed
-  expect_equal(calc_auc(truth, rep(1, 10L)), 0.5)          # ties
-  expect_equal(calc_auc(rep(c("a", "b"), 5L), c(1:5, 6:10)),
-               calc_auc(factor(rep(c("a", "b"), 5L)), c(1:5, 6:10)))  # not a factor
-  # the 7 of `a` is above 2 of the 5 of `b`: 2 of 25 pairs are inverted
-  expect_equal(calc_auc(truth, c(1, 2, 3, 4, 7, 5, 6, 8, 9, 10)), 23 / 25)
-})
-
-test_that("`calc_auc()` is an error for a response that is not binary", {
-  expect_error(calc_auc(factor(c("a", "b", "c")), 1:3),
-               "`truth` is not binary.", fixed = TRUE)
-  expect_error(calc_auc(factor(rep("a", 3L)), 1:3),
-               "`truth` is not binary.", fixed = TRUE)
-})
-
 test_that("`calc_CI95()` is the mean and the 95% interval of the mean", {
   x   <- c(0.6, 0.7, 0.8, 0.9)
   res <- calc_CI95(x)
