@@ -88,29 +88,22 @@ check_feature_select <- function(x) {
 #'   Only supported on Linux systems.
 #'
 #' @param num_cores `integer(1)`. The number of cores to use.
+#' @param sys `character(1)`. The system, to test the others.
 #'
 #' @return `integer(1)`. The number of cores to be used.
 #'
 #' @importFrom parallel mclapply
 #' @noRd
-parallel_setup <- function(num_cores) {
+parallel_setup <- function(num_cores, sys = R.Version()$system) {
 
-  stopifnot("`num_cores` must be an integer value." = is_int(num_cores))
+  check_count(num_cores, "num_cores")
+  num_cores <- as.integer(num_cores)
 
   if ( num_cores > 1L ) {                 # Checks for parallel processing
-    sys <- R.Version()$system
     if ( grepl("linux|darwin", sys) ) {   # Linux or MacOS systems
-      if ( requireNamespace("parallel", quietly = TRUE) ) {
-        signal_info(
-          "Using", value(num_cores), "CPU cores for parallel processing."
-        )
-      } else {
-        signal_oops(
-          "Did not find the `parallel` pkg installed on your Linux system!"
-        )
-        signal_info("Setting `num_cores = 1` and continuing in serial.")
-        num_cores <- 1L
-      }
+      signal_info(
+        "Using", value(num_cores), "CPU cores for parallel processing."
+      )
     } else if ( grepl("ming", sys) ) {   # Windows system
       signal_oops("Parallel processing is not supported on Windows systems.")
       signal_info("Setting `num_cores = 1L` and continuing in serial.")

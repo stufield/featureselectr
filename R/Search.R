@@ -30,7 +30,7 @@
 #'
 #' @param num_cores `integer(1)`. How many cores to use during the search.
 #'   Defaults to `1L`, which does not use parallel processing. Values `> 1`
-#'   only available in Linux systems. Note that parallel processing
+#'   only available in Linux and macOS systems. Note that parallel processing
 #'   is implemented on the *runs*(!), so choose the cores appropriately.
 #'
 #' @inherit feature_selection return
