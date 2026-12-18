@@ -38,3 +38,16 @@ test_that("naive Bayes searches a response that is numeric 0/1", {
   expect_true(fs$search_complete)
   expect_equal(fs$cross_val$search_progress$cumul_features[1L], "f1")
 })
+
+test_that("`predict()` of naive Bayes names the features missing from `newdata`", {
+  d   <- nb_data()
+  fit <- .fit_nb(bin ~ f1 + f2, data = d[, c("bin", "f1", "f2")])
+  expect_error(predict(fit, d[1:3, c("f1", "f3")]),
+               "The features of the model are not in `newdata`: 'f2'",
+               fixed = TRUE)           # was "All features must be numeric."
+  expect_error(predict(fit, d[1:3, c("f3", "class")]),
+               "No common features between `model` and `newdata`.", fixed = TRUE)
+  d$f2 <- as.character(d$f2)
+  expect_error(predict(fit, d[1:3, ]), "All features must be numeric.",
+               fixed = TRUE)
+})
