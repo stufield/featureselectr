@@ -3,10 +3,10 @@
 test_that("`is_seq()` and `get_seq()` recognise and shorten SOMAmer sequence IDs", {
   ids <- c("seq.2802.68", "seq.9251.29", "seq.10000.28", "seq.4914.10.3", "foo")
   expect_equal(is_seq(ids), c(TRUE, TRUE, TRUE, TRUE, FALSE))
+  expect_equal(is_seq(ids), grepl("[0-9]{4,5}[-.][0-9]{1,3}", ids))
   expect_equal(get_seq(ids[1:3]), c("2802-68", "9251-29", "10000-28"))
   expect_equal(get_seq("foo"), "foo")
   expect_equal(is_seq(character(0)), logical(0))
-  expect_equal(is_seq(ids), helpr:::is_seq(ids))   # the same as that of `helpr`
 })
 
 test_that("`calc_auc()` is the AUC, never below 0.5", {

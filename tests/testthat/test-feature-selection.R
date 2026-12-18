@@ -114,8 +114,9 @@ test_that("`feature_selection()` checks `stratify`, `bootstrap` and `strat_colum
   d  <- small_data()
   mt <- model_type_lr("class")
   st <- search_type_forward_model()
-  fs <- function(...) feature_selection(d, c("f1", "f2"), mt, st,
-                                        runs = 2L, folds = 2L, ...)
+  fs <- function(...) {
+    feature_selection(d, c("f1", "f2"), mt, st, runs = 2L, folds = 2L, ...)
+  }
   for ( bad in list(NA, "TRUE", 1L, c(TRUE, FALSE), NULL) ) {
     expect_error(fs(stratify = bad), "`stratify` must be `TRUE` or `FALSE`.",
                  fixed = TRUE)
