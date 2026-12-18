@@ -139,6 +139,13 @@ feature_selection <- function(data, candidate_features, model_type,
   }
 
   check_candidates(candidate_features, data, model_type$response)
+  check_count(runs, "runs")
+  check_count(folds, "folds")
+  check_count(random_seed, "random_seed", min = -.Machine$integer.max)
+  if ( folds > nrow(data) ) {
+    stop("`folds` (", folds, ") cannot be more than the rows of `data` (",
+         nrow(data), ").", call. = FALSE)
+  }
 
   cost_str <- match.arg(cost)
   cost_fxn <- switch(cost_str,

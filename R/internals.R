@@ -152,3 +152,14 @@ check_candidates <- function(x, data, response) {
   }
   invisible(x)
 }
+
+
+# A single whole number >= `min`: `runs`, `folds`, ...
+check_count <- function(x, name, min = 1L) {
+  if ( !is.numeric(x) || length(x) != 1L || !is.finite(x) ||
+       x != round(x) || x < min ) {
+    stop("`", name, "` must be a single whole number >= ", min, ".",
+         call. = FALSE)
+  }
+  invisible(x)
+}
