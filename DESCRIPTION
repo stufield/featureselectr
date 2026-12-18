@@ -37,6 +37,10 @@ Suggests:
     spelling,
     testthat,
     wranglr
+Remotes:
+    stufield/helpr,
+    stufield/libml,
+    stufield/wranglr
 VignetteBuilder: 
     knitr
 Encoding: UTF-8
