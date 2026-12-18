@@ -310,6 +310,11 @@ update.feature_select <- function(object, ...) {
   call_update <- match.call(expand.dots = TRUE)[-1L]
   .call <- object$call
 
+  if ( any(!nzchar(names(call_update))) ) {
+    stop("All arguments to `update()` must be named: `argument = value`.",
+         call. = FALSE)
+  }
+
   # if not setting new seed, use old one
   if ( !"random_seed" %in% names(call_update) ) {
     .call$random_seed <- object$random_seed
