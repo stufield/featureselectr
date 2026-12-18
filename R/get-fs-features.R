@@ -71,12 +71,14 @@ get_fs_features.fs_forward_model <- function(x) {
                  as.vector(step[[ft]])
            }) |> data.frame()
 
-  max_idx <- which.max(restbl$cost_mean)         # idx max cost
-  box_max_est <- max(restbl$cost_mean)           # max cost value
-  se <- sd(bxtbl[[max_idx]]) / sqrt(nrow(bxtbl)) # std. error max cost model
+  # the best model: the maximum, or the minimum of a cost to minimize (MSE)
+  cost_mean   <- restbl$cost_mean * ifelse(x$cost_fxn$maximize, 1, -1)
+  max_idx     <- which.max(cost_mean)                    # idx best cost
+  box_max_est <- max(cost_mean)                          # best cost value
+  se <- sd(bxtbl[[max_idx]]) / sqrt(nrow(bxtbl))         # std. error best model
 
-  restbl$se1 <- box_max_est - restbl$cost_mean < se
-  restbl$se2 <- box_max_est - restbl$cost_mean < (se * 1.96)
+  restbl$se1 <- box_max_est - cost_mean < se
+  restbl$se2 <- box_max_est - cost_mean < (se * 1.96)
 
   max  <- head(restbl$cumul_features, max_idx)
   # no model is within the SE of the best if its SE is 0: it is the best
@@ -107,12 +109,14 @@ get_fs_features.fs_backward_model <- function(x) {
                  as.vector(step[[ft]])
            }) |> data.frame()
 
-  max_idx <- which.max(restbl$cost_mean)         # idx max cost
-  box_max_est <- max(restbl$cost_mean)           # max cost value
-  se <- sd(bxtbl[[max_idx]]) / sqrt(nrow(bxtbl)) # std. error max cost model
+  # the best model: the maximum, or the minimum of a cost to minimize (MSE)
+  cost_mean   <- restbl$cost_mean * ifelse(x$cost_fxn$maximize, 1, -1)
+  max_idx     <- which.max(cost_mean)                    # idx best cost
+  box_max_est <- max(cost_mean)                          # best cost value
+  se <- sd(bxtbl[[max_idx]]) / sqrt(nrow(bxtbl))         # std. error best model
 
-  restbl$se1 <- box_max_est - restbl$cost_mean < se
-  restbl$se2 <- box_max_est - restbl$cost_mean < (se * 1.96)
+  restbl$se1 <- box_max_est - cost_mean < se
+  restbl$se2 <- box_max_est - cost_mean < (se * 1.96)
 
   max  <- tail(restbl$elim_features, -max_idx)
   # no model is outside the SE of the best: the smallest model is within it

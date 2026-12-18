@@ -160,7 +160,7 @@ plot.fs_forward_model <- function(x, notch = TRUE, ...) {
                     get_seq(restbl$cumul_features), restbl$cumul_features))
 
   box_cols  <- rep(col_palette$lightgrey, nrow(restbl))
-  idx       <- get_peak_wilcox(bxtbl)
+  idx       <- get_peak_wilcox(bxtbl, maximize = x$cost_fxn$maximize)
   tmp_col   <- c("red",   # box colors by Wilcox signed rank test
                  col_palette$purple,
                  col_palette$lightgreen)
@@ -179,7 +179,7 @@ plot.fs_forward_model <- function(x, notch = TRUE, ...) {
       notch = notch, cols = box_cols, ...
     )
 
-  idx     <- get_peak_se(bxtbl)
+  idx     <- get_peak_se(bxtbl, maximize = x$cost_fxn$maximize)
   ci_cols <- c(Peak      = "red",
                Features  = col_palette$lightgrey,
                "1*se"    = col_palette$purple,

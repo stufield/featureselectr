@@ -51,3 +51,20 @@ test_that("`get_peak_wilcox()` backward generates correct indices", {
   expect_type(idx2, "integer")
   expect_equal(idx2, c(max = 5L, p0.05 = 7L, p0.001 = 7L))
 })
+
+
+# Minimize ----
+test_that("the peaks of a cost to minimize are those of its negative", {
+  withr::local_seed(101)
+  tabl <- lapply(vec, function(.x) rnorm(20, mean = .x)) |>
+    data.frame() |> setNames(1:10)
+  neg  <- -tabl
+  expect_equal(get_peak_se(neg, maximize = FALSE), get_peak_se(tabl))
+  expect_equal(get_peak_wilcox(neg, maximize = FALSE), get_peak_wilcox(tabl))
+  expect_equal(get_peak_se(neg, "backward", maximize = FALSE),
+               get_peak_se(tabl, "backward"))
+  expect_equal(get_peak_wilcox(neg, "backward", maximize = FALSE),
+               get_peak_wilcox(tabl, "backward"))
+  # and the peak is not that of the maximum
+  expect_false(get_peak_se(neg)[["max"]] == get_peak_se(tabl)[["max"]])
+})
