@@ -225,9 +225,7 @@ beeswarm <- function(.data, label, main, notch = TRUE,
 
   plot_df <- data.frame(lapply(.data, "length<-", max(lengths(.data))),
                         check.names = FALSE)
-  gg_df <- data.frame(group = rep(names(plot_df), each = nrow(plot_df)),
-                      value = unlist(plot_df, use.names = FALSE))
-  gg_df <- gg_df[!is.na(gg_df$value), ]
+  gg_df <- tidyr::gather(plot_df, key = group, na.rm = TRUE)
   gg_df$group <- factor(gg_df$group, levels = names(plot_df))
 
   p <- gg_df |>
