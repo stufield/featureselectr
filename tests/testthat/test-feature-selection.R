@@ -25,3 +25,38 @@ test_that("the feature select update() method works correctly", {
   expect_s3_class(fs_strat, "feature_select")
   expect_snapshot(fs_strat)
 })
+
+
+# Input of `data` ----
+test_that("`feature_selection()` checks that `data` is a data frame, first", {
+  mt <- model_type_lr("class")
+  st <- search_type_forward_model()
+  # a matrix has no column `class` either, but the data type is the problem
+  expect_error(
+    feature_selection(as.matrix(small_data()), "f1", mt, st),
+    "Wrong data type for `data =` argument."
+  )
+  expect_error(
+    feature_selection(small_data()$f1, "f1", mt, st),
+    "Wrong data type for `data =` argument."
+  )
+  expect_error(
+    feature_selection(small_data(), "f1", model_type_lr("foo"), st),
+    "The column 'foo' is not in `names(data)`.", fixed = TRUE
+  )
+})
+
+test_that("`feature_selection()` keeps the names of the columns of a tibble", {
+  skip_if_not_installed("tibble")
+  d <- small_data()
+  names(d)[names(d) == "f2"] <- "my feature-2"
+  tbl <- tibble::as_tibble(d)
+  fs  <- feature_selection(tbl, c("f1", "my feature-2"), model_type_lr("class"),
+                           search_type_forward_model(), runs = 2L, folds = 2L)
+  expect_s3_class(fs$data, "data.frame")
+  expect_false(inherits(fs$data, "tbl_df"))
+  expect_true("my feature-2" %in% names(fs$data))
+  expect_equal(names(fs$data), names(d))
+  fs <- suppressMessages(Search(fs))
+  expect_true(fs$search_complete)
+})

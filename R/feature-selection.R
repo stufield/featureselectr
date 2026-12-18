@@ -114,17 +114,9 @@ feature_selection <- function(data, candidate_features, model_type,
   stopifnot(
     "Use `search_type_*()` to specify the search_type parameter." =
       inherits(search_type, c("fs_forward_model", "fs_backward_model")),
-    "Use `model_type_*()` to specify the mode_type parameter." =
+    "Use `model_type_*()` to specify the model_type parameter." =
       inherits(model_type, c("fs_lr", "fs_nb", "fs_lm"))
   )
-
-  if ( !model_type$response %in% names(data) ) {
-    stop("The column ",
-         value(model_type$response),
-         " is not in `names(data)`.\n",
-         "Please check the `model_type_*()` specification.",
-         call. = FALSE)
-  }
 
   if ( !inherits(data, "data.frame") ) {
     stop(
@@ -134,8 +126,16 @@ feature_selection <- function(data, candidate_features, model_type,
     )
   }
 
+  if ( !model_type$response %in% names(data) ) {
+    stop("The column ",
+         value(model_type$response),
+         " is not in `names(data)`.\n",
+         "Please check the `model_type_*()` specification.",
+         call. = FALSE)
+  }
+
   if ( inherits(data, "tbl_df") ) {  # if data is a tbl_df, recast as df
-    data <- data.frame(data)
+    data <- as.data.frame(data)      # `data.frame()` made names syntactic
   }
 
   cost_str <- match.arg(cost)
