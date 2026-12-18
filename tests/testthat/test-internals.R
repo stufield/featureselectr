@@ -37,3 +37,14 @@ test_that("`Search()` is an error for `num_cores = 0`", {
                  "`num_cores` must be a single whole number >= 1.", fixed = TRUE)
   )
 })
+
+test_that("`check_pkg()` is silent for installed packages, and names those missing", {
+  expect_invisible(check_pkg("stats", "to test"))
+  expect_equal(check_pkg(c("stats", "utils"), "to test"), c("stats", "utils"))
+  expect_error(check_pkg("notapkgxyz", "to plot a search"),
+               "The 'notapkgxyz' package must be installed to plot a search.",
+               fixed = TRUE)
+  expect_error(check_pkg(c("stats", "notapkgxyz", "nopkg2"), "to test"),
+               "The 'notapkgxyz', 'nopkg2' packages must be installed to test.",
+               fixed = TRUE)
+})

@@ -140,6 +140,7 @@ Search.fs_forward_model <- function(x, ...) {
 plot.fs_forward_model <- function(x, notch = TRUE, ...) {
 
   check_complete(x)
+  check_pkg("patchwork", "to plot a search")
 
   # progress mean/95% CI
   restbl <- x$cross_val$search_progress
