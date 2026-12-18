@@ -217,7 +217,7 @@ print.feature_select <- function(x, ...) {
   value <- c(
     length(row.names(x$data)),
     length(names(x$data)),
-    length(setdiff(x$candidate_features, x$response))
+    length(setdiff(x$candidate_features, x$model_type$response))
   )
 
   liter(key, value, function(.x, .y) {

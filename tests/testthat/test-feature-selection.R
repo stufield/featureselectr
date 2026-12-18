@@ -218,3 +218,12 @@ test_that("`update()` checks the new arguments, as the constructor", {
   expect_error(update(fs, folds = 0L), "`folds` must be a single whole number")
   expect_error(update(fs, cost = "MSE"), "does not fit a classification model")
 })
+
+
+test_that("`print()` counts the candidates and not the response", {
+  fs <- small_fs("lr", features = c("f1", "f2"))
+  out <- capture.output(print(fs))
+  expect_match(grep("FeatureData", out, value = TRUE), "2")
+  expect_match(grep("Rows", out, value = TRUE), "40")
+  expect_match(grep("Columns", out, value = TRUE), "5")
+})
