@@ -153,26 +153,15 @@
 
     Code
       setup_cross_strat.feature_select(x)
-    Output
-      # A tibble: 1 x 2
-        foo       n
-        <chr> <int>
-      1 bar      32
     Condition
       Error:
-      ! Not enough representative samples per class to stratify: 'foo'
+      ! Not enough representative samples per class to stratify: 'foo' (bar = 32); folds = 5.
 
 ---
 
     Code
       setup_cross_strat.feature_select(x)
-    Output
-      # A tibble: 2 x 2
-        foo       n
-        <chr> <int>
-      1 bar      29
-      2 baz       3
     Condition
       Error:
-      ! Not enough representative samples per class to stratify: 'foo'
+      ! Not enough representative samples per class to stratify: 'foo' (bar = 29, baz = 3); folds = 5.
 
