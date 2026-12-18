@@ -227,3 +227,42 @@ test_that("`print()` counts the candidates and not the response", {
   expect_match(grep("Rows", out, value = TRUE), "40")
   expect_match(grep("Columns", out, value = TRUE), "5")
 })
+
+# `update()` evaluates the original call: the object is made here, in the test
+completed_fs <- function(env = parent.frame()) {
+  env$d  <- small_data()
+  env$mt <- model_type_lr("class")
+  env$st <- search_type_forward_model(max_steps = 2L)
+  # the call that is stored in the object names `d`, `mt` and `st`
+  call <- quote(feature_selection(d, c("f1", "f2"), mt, st, runs = 2L, folds = 2L))
+  suppressMessages(Search(eval(call, env)))
+}
+
+test_that("`update()` of a completed object asks before it over-writes, if interactive", {
+  fs <- completed_fs()
+  expect_true(fs$search_complete)
+  local_mocked_bindings(is_interactive = function() TRUE)
+  for ( ans in c("n", "N", "c", "C") ) {
+    local_mocked_bindings(readline = function(...) ans, .package = "base")
+    expect_error(update(fs, folds = 4L), "stopped at user's request")
+  }
+})
+
+test_that("`update()` of a completed object goes on if the answer is yes", {
+  fs <- completed_fs()
+  local_mocked_bindings(is_interactive = function() TRUE)
+  local_mocked_bindings(readline = function(...) "y", .package = "base")
+  fs2 <- update(fs, folds = 4L)
+  expect_equal(fs2$folds, 4L)
+  expect_false(fs2$search_complete)       # a new, unsearched, object
+})
+
+test_that("`update()` of a completed object does not ask if not interactive", {
+  fs <- completed_fs()
+  local_mocked_bindings(is_interactive = function() FALSE)
+  local_mocked_bindings(
+    readline = function(...) stop("must not be asked"), .package = "base"
+  )
+  fs2 <- update(fs, folds = 4L)
+  expect_equal(fs2$folds, 4L)
+})
