@@ -13,9 +13,6 @@ NULL
 
   # this is to register the internal S3 methods
   # this avoids having to export the methods in the NAMESPACE file
-  register_s3_method("featureselectr", ".stripLMC", "default")
-  register_s3_method("featureselectr", ".stripLMC", "glm")
-  register_s3_method("featureselectr", ".stripLMC", "lm")
   register_s3_method("featureselectr", ".fit_nb", "default")
   register_s3_method("featureselectr", ".fit_nb", "formula")
   register_s3_method("featureselectr", ".fitmodel", "fs_lr")
