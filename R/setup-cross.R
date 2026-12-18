@@ -92,11 +92,10 @@ setup_cross_strat.feature_select <- function(x) {
 
   # check if stratification is even possible given class counts
   if ( min(tbl) < x$cross_val$folds || length(tbl) < 2L ) {
-    err <- tibble::enframe(c(tbl), name = strat_col, "n")
-    print(err)
     stop(
       "Not enough representative samples per class to stratify: ",
-       value(strat_col), call. = FALSE
+      value(strat_col), " (", paste0(names(tbl), " = ", tbl, collapse = ", "),
+      "); folds = ", x$cross_val$folds, ".", call. = FALSE
     )
   }
 
