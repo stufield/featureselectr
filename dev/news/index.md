@@ -86,9 +86,6 @@ or an error:
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a search
   says to install `patchwork`, which stays in `Suggests`, when it is
   missing.
-- `is_seq()` is a copy of the 1-line function of `helpr`, which is not
-  exported and was fetched with
-  [`getFromNamespace()`](https://rdrr.io/r/utils/getFromNamespace.html).
 - Remove the unused internal `.stripLMC()` (a copy of
   [`libml::stripLMC()`](https://rdrr.io/pkg/libml/man/stripLMC.html))
   and the check for the `parallel` package, which is part of R.

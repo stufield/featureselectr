@@ -156,8 +156,6 @@
 <a class="anchor" aria-label="anchor" href="#dependencies-package-development-version"></a></h3>
 <ul><li>
 <code>libml</code> is in <code>Imports</code>, as are <code>dplyr</code>, <code>tidyr</code> and <code>tibble</code> (used unconditionally; before, in <code>Suggests</code>). The naive Bayes model (<code><a href="https://rdrr.io/pkg/libml/man/fit_nb.html" class="external-link">libml::fit_nb()</a></code>) and <code><a href="https://rdrr.io/pkg/libml/man/calc_auc.html" class="external-link">libml::calc_auc()</a></code> were copied here to avoid the dependency: use them, and remove the copies and their tests. <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> of <code>libml</code> is a tibble, so the probability of the 2nd class is taken with <code>[[</code>. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a search says to install <code>patchwork</code>, which stays in <code>Suggests</code>, when it is missing.</li>
-<li>
-<code>is_seq()</code> is a copy of the 1-line function of <code>helpr</code>, which is not exported and was fetched with <code><a href="https://rdrr.io/r/utils/getFromNamespace.html" class="external-link">getFromNamespace()</a></code>.</li>
 <li>Remove the unused internal <code>.stripLMC()</code> (a copy of <code><a href="https://rdrr.io/pkg/libml/man/stripLMC.html" class="external-link">libml::stripLMC()</a></code>) and the check for the <code>parallel</code> package, which is part of R.</li>
 </ul></div>
 <div class="section level3">
